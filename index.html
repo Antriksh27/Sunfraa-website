@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUNFRAA | Infrastructure of Solar India</title>
+    
+    <!-- Libraries -->
+    <!-- Libraries -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+    
+    <style>
+        :root {
+            --bg: #f0ede6;
+            --bg-2: #e6e3dd;
+            --bg-3: #dfdbd3;
+            --text: #0a0a0a;
+            --muted: #66635d;
+            --accent: #ff4d00;
+            --border: rgba(10, 10, 10, 0.08);
+            --transition: 0.2s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            border-radius: 0 !important;
+            scrollbar-width: none;
+        }
+
+        ::-webkit-scrollbar { display: none; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Grain Overlay */
+        .grain {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 1024 1024' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: 10000;
+        }
+
+        /* Custom Cursor */
+        #cursor {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: var(--text);
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 10001;
+            mix-blend-mode: difference;
+        }
+
+        /* Scroll Progress */
+        #scroll-progress {
+            position: fixed;
+            top: 0; left: 0;
+            width: 0%;
+            height: 2px;
+            background: var(--accent);
+            z-index: 1002;
+        }
+
+        /* Navbar */
+        nav {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 80px;
+            padding: 0 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 1000;
+            transition: background 0.4s, border-bottom 0.4s;
+        }
+        nav.scrolled {
+            background: rgba(240, 237, 230, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            height: 64px;
+        }
+
+        .logo { font-weight: 700; font-size: 18px; letter-spacing: -0.02em; }
+        .nav-links { display: flex; gap: 32px; }
+        .nav-links a { 
+            font-size: 11px; text-transform: uppercase; letter-spacing: 0.2em; 
+            color: var(--muted); text-decoration: none; transition: var(--transition);
+            font-weight: 500;
+        }
+        .nav-links a:hover { color: var(--text); }
+        .btn-nav {
+            border: 1px solid var(--border);
+            padding: 10px 24px; font-size: 10px; text-transform: uppercase;
+            letter-spacing: 0.2em; cursor: pointer; transition: var(--transition);
+            background: transparent; color: var(--text);
+            font-weight: 600;
+        }
+        .btn-nav:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+        /* Typography */
+        h1, h2, h3 { font-family: 'Inter', sans-serif; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+        .mono { font-family: 'JetBrains Mono', monospace; text-transform: uppercase; }
+        .label { font-size: 11px; letter-spacing: 0.4em; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+
+        /* Sections Structure */
+        main { position: relative; }
+        section {
+            position: relative; min-height: 100vh; width: 100%;
+            overflow: hidden; display: flex; align-items: center;
+            border-bottom: 1px solid var(--border);
+            background-color: var(--bg);
+        }
+
+        .container { padding: 0 48px; width: 100%; max-width: 1440px; margin: 0 auto; }
+
+        /* Section 01 — HERO */
+        #hero { 
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-top: 80px;
+        }
+        .hero-bg-visual {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; pointer-events: none;
+            background: radial-gradient(circle at 70% 30%, rgba(255, 77, 0, 0.05) 0%, transparent 50%);
+        }
+        #hero h1 { 
+            font-size: clamp(64px, 8vw, 120px); 
+            margin-top: 24px;
+            max-width: 1200px;
+        }
+        .hero-subtext { 
+           margin-top: 40px; font-size: 20px; color: var(--muted); max-width: 520px;
+           line-height: 1.5; font-weight: 400;
+        }
+        .btn-group { margin-top: 56px; display: flex; gap: 16px; }
+        .btn {
+            font-size: 11px; text-transform: uppercase; letter-spacing: 0.3em;
+            font-weight: 700; border: 1px solid var(--border); 
+            padding: 18px 48px; cursor: pointer; transition: var(--transition);
+        }
+        .btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+        .btn-primary:hover { background: transparent; color: var(--text); }
+        .btn-outline { background: transparent; color: var(--text); }
+        .btn-outline:hover { border-color: var(--text); background: var(--text); color: var(--bg); }
+
+        .timecode {
+            position: absolute; bottom: 48px; left: 48px;
+            font-size: 10px; color: var(--muted);
+            letter-spacing: 0.2em;
+        }
+        .scroll-explore {
+            position: absolute; bottom: 48px; right: 48px;
+            font-size: 10px; letter-spacing: 0.6em; color: var(--muted);
+            writing-mode: vertical-rl;
+        }
+
+        /* Dividers */
+        .divider { height: 1px; background: var(--border); width: 100%; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+        .left-col { display: flex; flex-direction: column; justify-content: center; padding: 0 48px; }
+        .right-col { display: flex; flex-direction: column; }
+        
+        .service-block {
+            min-height: 25vh; border-bottom: 1px solid var(--border);
+            display: grid; grid-template-columns: 60px 1fr 48px; align-items: center;
+            padding: 40px; transition: 0.3s;
+            cursor: pointer;
+        }
+        .service-block:hover, .service-block.active {
+            background: var(--bg-2);
+            border-left: 4px solid var(--accent);
+        }
+        .service-num { font-size: 13px; color: var(--muted); }
+        .service-title { font-size: 20px; font-weight: 700; }
+        .service-body { font-size: 14px; color: var(--muted); margin-top: 8px; }
+        .arrow { color: var(--accent); font-size: 22px; text-align: right; }
+
+        .stat-block { padding: 60px 0; border-right: 1px solid var(--border); }
+        .stat-block:last-child { border-right: none; }
+        .stat-val { font-size: clamp(64px, 8vw, 120px); line-height: 1; font-weight: 700; }
+        
+        .marquee { display: flex; white-space: nowrap; animation: marquee 30s linear infinite; }
+        @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    </style>
+</head>
+<body>
+    <div class="grain"></div>
+    <div id="cursor"></div>
+    <div id="scroll-progress"></div>
+
+    <nav id="navbar">
+        <div class="logo">SUNFRAA</div>
+        <div class="nav-links">
+            <a href="#services">Architecture</a>
+            <a href="#projects">Infrastructure</a>
+            <a href="#process">Protocol</a>
+            <a href="#about">Enterprise</a>
+            <a href="#contact">Contact</a>
+        </div>
+        <button class="btn-nav">Request Audit</button>
+    </nav>
+    <main>
+        <!-- Section 01: Hero -->
+        <section id="hero">
+            <canvas id="hero-canvas"></canvas>
+            <div class="hero-bg-visual"></div>
+            <div class="container">
+                <div class="label mono">01 — INFRASTRUCTURE OF SOLAR INDIA</div>
+                <h1>
+                    PRECISION ENERGY.<br>
+                    <span style="color:var(--muted)">MEGAWATT SCALE.</span>
+                </h1>
+                <p class="hero-subtext">Sunfraa engineers high-performance solar infrastructure for India's leading industrial and corporate giants. No residential. No compromise.</p>
+                <div class="btn-group">
+                    <button class="btn btn-primary">Request Free Audit</button>
+                    <button class="btn btn-outline">Technical Specs</button>
+                </div>
+            </div>
+            <div class="timecode mono" id="timecode">STATUS: OPERATIONAL // 2026.03.26</div>
+            <div class="scroll-explore label mono">SCROLL TO OPERATE</div>
+        </section>
+
+        <!-- Section 02: Credibility Bar -->
+        <section id="credibility" style="min-height: auto; padding: 40px 0; background: var(--text); color: var(--bg); border: none;">
+            <div class="marquee-container" style="border: none; padding: 0;">
+                <div class="marquee" style="animation-duration: 40s;">
+                    <span class="mono" style="color: var(--bg); font-size: 14px; opacity: 1;">500+ MEGAWATTS DEPLOYED</span>
+                    <span class="mono" style="color: var(--bg); font-size: 14px; opacity: 1;">ISO 9001:2015 CERTIFIED</span>
+                    <span class="mono" style="color: var(--bg); font-size: 14px; opacity: 1;">FORTUNE 500 CLIENT BASE</span>
+                    <span class="mono" style="color: var(--bg); font-size: 14px; opacity: 1;">25 YEAR PERFORMANCE GUARANTEE</span>
+                    <span class="mono" style="color: var(--bg); font-size: 14px; opacity: 1;">TIER-1 ENGINEERING STANDARDS</span>
+                    <!-- Duplicate for seamless loop -->
+                    <span class="mono" style="color: var(--bg); font-size: 14px; opacity: 1;">500+ MEGAWATTS DEPLOYED</span>
+                    <span class="mono" style="color: var(--bg); font-size: 14px; opacity: 1;">ISO 9001:2015 CERTIFIED</span>
+                    <span class="mono" style="color: var(--bg); font-size: 14px; opacity: 1;">FORTUNE 500 CLIENT BASE</span>
+                    <span class="mono" style="color: var(--bg); font-size: 14px; opacity: 1;">25 YEAR PERFORMANCE GUARANTEE</span>
+                    <span class="mono" style="color: var(--bg); font-size: 14px; opacity: 1;">TIER-1 ENGINEERING STANDARDS</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 03: The Problem -->
+        <section id="problem" style="background: var(--bg-2);">
+            <div class="container grid-2" style="align-items: center;">
+                <div>
+                    <div class="label mono">03 — THE PROBLEM</div>
+                    <h2 style="font-size: 56px; margin-top: 24px;">The Cost of <br><span style="color:var(--accent)">Grid Dependency.</span></h2>
+                    <p style="margin-top: 32px; color: var(--muted); font-size: 18px; max-width: 440px;">Industrial energy tariffs in India have risen by 22% over the last 36 months. For a 10MW plant, this represents a ₹12Cr annual operational leak.</p>
+                </div>
+                <div style="border-left: 1px solid var(--border); padding-left: 48px;">
+                    <div style="margin-bottom: 40px;">
+                        <div class="label mono" style="font-size: 9px;">ENERGY INFLATION (CAGR)</div>
+                        <div style="font-size: 48px; font-weight: 700;">+7.2%</div>
+                        <div class="divider" style="margin: 16px 0;"></div>
+                    </div>
+                    <div style="margin-bottom: 40px;">
+                        <div class="label mono" style="font-size: 9px;">OPERATIONAL VULNERABILITY</div>
+                        <div style="font-size: 48px; font-weight: 700;">HIGH</div>
+                        <div class="divider" style="margin: 16px 0;"></div>
+                    </div>
+                    <div>
+                        <div class="label mono" style="font-size: 9px;">CARBON TAX RISK</div>
+                        <div style="font-size: 48px; font-weight: 700;">CRITICAL</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 04: What We Do -->
+        <section id="services">
+            <div class="grid-2">
+                <div class="left-col" style="border-right: 1px solid var(--border); background: var(--bg); position: sticky; top: 0; height: 100vh;">
+                    <div class="label mono">04 — WHAT WE DO</div>
+                    <h2 id="service-heading" style="font-size: 64px; margin-top: 24px;">Infrastructure <br>for the next 25 years.</h2>
+                    <div style="width: 80px; height: 1px; background: var(--text); margin: 48px 0;"></div>
+                    <p style="font-size: 16px; color: var(--muted); max-width: 320px;">We design, engineer, and operate utility-scale solar assets for high-precision industrial environments.</p>
+                </div>
+                <div class="right-col">
+                    <div class="service-block active" data-heading="Utility-Scale EPC">
+                        <div class="service-num mono">01</div>
+                        <div>
+                            <div class="service-title">Megawatt-Scale Solar EPC</div>
+                            <p class="service-body">End-to-end engineering, procurement, and construction of ground-mounted and rooftop power plants.</p>
+                        </div>
+                        <div class="arrow">→</div>
+                    </div>
+                    <div class="service-block" data-heading="OPEX / PPA Models">
+                        <div class="service-num mono">02</div>
+                        <div>
+                            <div class="service-title">Zero-CAPEX Solutions (PPA)</div>
+                            <p class="service-body">Transition to clean energy with zero upfront investment. Pay only for the units you consume.</p>
+                        </div>
+                        <div class="arrow">→</div>
+                    </div>
+                    <div class="service-block" data-heading="Technical O&M">
+                        <div class="service-num mono">03</div>
+                        <div>
+                            <div class="service-title">Asset Management & O&M</div>
+                            <p class="service-body">Technical operations, thermal imaging, and preventative maintenance to ensure 99% uptime.</p>
+                        </div>
+                        <div class="arrow">→</div>
+                    </div>
+                    <div class="service-block" data-heading="Edge Monitoring">
+                        <div class="service-num mono">04</div>
+                        <div>
+                            <div class="service-title">IoT Energy Monitoring</div>
+                            <p class="service-body">Real-time data telemetry and yield optimization via our proprietary edge compute layer.</p>
+                        </div>
+                        <div class="arrow">→</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 05: How It Works -->
+        <section id="process" style="background: var(--bg-3);">
+            <div class="container">
+                <div class="label mono">05 — HOW IT WORKS</div>
+                <h2 style="font-size: 56px; margin-top: 24px;">The Sunfraa Protocol.</h2>
+                <div class="process-grid" style="margin-top: 56px; gap: 0; border: 1px solid var(--border);">
+                    <div class="process-step" style="border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+                        <div class="label mono" style="color: var(--accent);">PHASE 01</div>
+                        <div class="step-title" style="margin: 16px 0; font-size: 18px;">Engineering Audit</div>
+                        <p class="step-body">On-site structural and electrical assessment using high-precision LIDAR drone surveys.</p>
+                    </div>
+                    <div class="process-step" style="border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+                        <div class="label mono" style="color: var(--accent);">PHASE 02</div>
+                        <div class="step-title" style="margin: 16px 0; font-size: 18px;">Yield Simulation</div>
+                        <p class="step-body">PVSyst based shadow analysis and 25-year generation forecasting with 98% accuracy.</p>
+                    </div>
+                    <div class="process-step" style="border-bottom: 1px solid var(--border);">
+                        <div class="label mono" style="color: var(--accent);">PHASE 03</div>
+                        <div class="step-title" style="margin: 16px 0; font-size: 18px;">Logistics & Supply</div>
+                        <p class="step-body">Procurement of Tier-1 ALMM listed modules and high-precision structural steel.</p>
+                    </div>
+                    <div class="process-step" style="border-right: 1px solid var(--border);">
+                        <div class="label mono" style="color: var(--accent);">PHASE 04</div>
+                        <div class="step-title" style="margin: 16px 0; font-size: 18px;">Precision Execution</div>
+                        <p class="step-body">Deployment by certified industrial engineers adhering to ISO 45001 safety protocols.</p>
+                    </div>
+                    <div class="process-step" style="border-right: 1px solid var(--border);">
+                        <div class="label mono" style="color: var(--accent);">PHASE 05</div>
+                        <div class="step-title" style="margin: 16px 0; font-size: 18px;">Grid Synchronisation</div>
+                        <p class="step-body">Seamless integration with existing LT/HT panels with zero operational downtime.</p>
+                    </div>
+                    <div class="process-step">
+                        <div class="label mono" style="color: var(--accent);">PHASE 06</div>
+                        <div class="step-title" style="margin: 16px 0; font-size: 18px;">Active Monitoring</div>
+                        <p class="step-body">Live telemetry stream to our operations center for continuous yield optimization.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 06: Impact -->
+        <section id="impact">
+            <div class="container">
+                <div class="label mono">06 — IMPACT</div>
+                <div class="stats-grid" style="margin-top: 56px; border-top: 1px solid var(--border);">
+                    <div class="stat-block">
+                        <div class="label mono" style="margin-bottom: 16px;">TOTAL SAVINGS</div>
+                        <div class="stat-val count" data-value="850">0</div>
+                        <div class="mono" style="font-size: 24px; margin-top: 8px;">₹ CRORES</div>
+                    </div>
+                    <div class="stat-block">
+                        <div class="label mono" style="margin-bottom: 16px;">CARBON OFFSET</div>
+                        <div class="stat-val count" data-value="1.2">0</div>
+                        <div class="mono" style="font-size: 24px; margin-top: 8px;">MT CO2e</div>
+                    </div>
+                    <div class="stat-block">
+                        <div class="label mono" style="margin-bottom: 16px;">UPTIME RATING</div>
+                        <div class="stat-val count" data-value="99.8">0</div>
+                        <div class="mono" style="font-size: 24px; margin-top: 8px;">PERCENT</div>
+                    </div>
+                    <div class="stat-block">
+                        <div class="label mono" style="margin-bottom: 16px;">ENGINEERING LIFE</div>
+                        <div class="stat-val count" data-value="25">0</div>
+                        <div class="mono" style="font-size: 24px; margin-top: 8px;">YEARS</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 07: Projects -->
+        <section id="projects" style="background: var(--bg-2);">
+            <div class="container">
+                <div class="label mono">07 — PROJECTS</div>
+                <h2 style="font-size: 56px; margin-top: 24px;">Benchmark <br>Installations.</h2>
+                <div class="grid-3" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); margin-top: 56px; border: 1px solid var(--border);">
+                    <div style="background: var(--bg); padding: 40px; transition: var(--transition);">
+                        <div class="label mono" style="font-size: 9px;">IT CAMPUS // HYDERABAD</div>
+                        <h4 style="font-size: 24px; margin: 24px 0 16px;">12.5MW Rooftop Asset</h4>
+                        <div class="divider" style="margin-bottom: 24px;"></div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                            <span class="label mono" style="font-size: 9px;">ROI PERIOD</span>
+                            <span class="mono" style="font-size: 11px;">3.2 YEARS</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span class="label mono" style="font-size: 9px;">ANNUAL SAVINGS</span>
+                            <span class="mono" style="font-size: 11px;">₹14.2CR</span>
+                        </div>
+                    </div>
+                    <div style="background: var(--bg); padding: 40px; transition: var(--transition);">
+                        <div class="label mono" style="font-size: 9px;">LOGISTICS HUB // PUNE</div>
+                        <h4 style="font-size: 24px; margin: 24px 0 16px;">8.2MW Cloud Architecture</h4>
+                        <div class="divider" style="margin-bottom: 24px;"></div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                            <span class="label mono" style="font-size: 9px;">ROI PERIOD</span>
+                            <span class="mono" style="font-size: 11px;">3.8 YEARS</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span class="label mono" style="font-size: 9px;">ANNUAL SAVINGS</span>
+                            <span class="mono" style="font-size: 11px;">₹9.8CR</span>
+                        </div>
+                    </div>
+                    <div style="background: var(--bg); padding: 40px; transition: var(--transition);">
+                        <div class="label mono" style="font-size: 9px;">MANUFACTURING // GUJARAT</div>
+                        <h4 style="font-size: 24px; margin: 24px 0 16px;">45MW Utility-Scale</h4>
+                        <div class="divider" style="margin-bottom: 24px;"></div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                            <span class="label mono" style="font-size: 9px;">ROI PERIOD</span>
+                            <span class="mono" style="font-size: 11px;">2.9 YEARS</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span class="label mono" style="font-size: 9px;">ANNUAL SAVINGS</span>
+                            <span class="mono" style="font-size: 11px;">₹52.0CR</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 08: Why Sunfraa -->
+        <section id="why" style="background: var(--bg-3);">
+            <div class="container">
+                <div class="label mono">08 — WHY SUNFRAA</div>
+                <h2 style="font-size: 56px; margin-top: 24px;">The Engineering Gap.</h2>
+                <div class="grid-2" style="margin-top: 56px; gap: 32px; display: grid; grid-template-columns: 1fr 1fr;">
+                    <div style="padding: 40px; border: 1px solid var(--border); background: var(--bg);">
+                        <div class="label mono" style="color: var(--accent);">01</div>
+                        <h4 style="font-size: 24px; margin: 24px 0 16px;">Tier-1 Component Ecosystem</h4>
+                        <p style="color: var(--muted); line-height: 1.6;">We only deploy ALMM-listed bifacial modules and world-class string inverters from Sungrow and Huawei. No generic alternatives.</p>
+                    </div>
+                    <div style="padding: 40px; border: 1px solid var(--border); background: var(--bg);">
+                        <div class="label mono" style="color: var(--accent);">02</div>
+                        <h4 style="font-size: 24px; margin: 24px 0 16px;">Structural Integrity</h4>
+                        <p style="color: var(--muted); line-height: 1.6;">Our mounting structures are hot-dip galvanized and wind-tested for 180km/h gusts, ensuring a 25-year structural lifespan.</p>
+                    </div>
+                    <div style="padding: 40px; border: 1px solid var(--border); background: var(--bg);">
+                        <div class="label mono" style="color: var(--accent);">03</div>
+                        <h4 style="font-size: 24px; margin: 24px 0 16px;">Zero Operational Friction</h4>
+                        <p style="color: var(--muted); line-height: 1.6;">We handle the entire CEIG approval and net-metering process. Our clients focus on their core business while we manage the energization.</p>
+                    </div>
+                    <div style="padding: 40px; border: 1px solid var(--border); background: var(--bg);">
+                        <div class="label mono" style="color: var(--accent);">04</div>
+                        <h4 style="font-size: 24px; margin: 24px 0 16px;">Data Transparency</h4>
+                        <p style="color: var(--muted); line-height: 1.6;">Access every megawatt on your phone. Our proprietary IoT dashboard provides real-time generation and string-level telemetry.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 09: Social Proof -->
+        <section id="social">
+            <div class="container">
+                <div class="label mono">09 — SOCIAL PROOF</div>
+                <div class="marquee-container" style="margin-top: 56px; opacity: 0.4;">
+                    <div class="marquee">
+                        <span>RELIANCE INDUSTRIES  ·  TATA STEEL  ·  INFOSYS  ·  ADANI GROUP  ·  WIPRO  ·  JINDAL STEEL  ·</span>
+                        <span>RELIANCE INDUSTRIES  ·  TATA STEEL  ·  INFOSYS  ·  ADANI GROUP  ·  WIPRO  ·  JINDAL STEEL  ·</span>
+                    </div>
+                </div>
+                <div class="grid-2" style="margin-top: 80px; gap: 48px;">
+                    <div style="padding-top: 40px; border-top: 1px solid var(--border);">
+                        <p style="font-size: 24px; line-height: 1.4; font-weight: 500;">"Sunfraa's technical precision is unmatched in the Indian solar market. They delivered 8.5MW across 4 sites with 100% safety compliance."</p>
+                        <div class="mono" style="margin-top: 32px; font-size: 11px;">VP OPERATIONS // FORTUNE 500 LOGISTICS</div>
+                    </div>
+                    <div style="padding-top: 40px; border-top: 1px solid var(--border);">
+                        <p style="font-size: 24px; line-height: 1.4; font-weight: 500;">"The ROI forecast was exceeded by 14% in the first year. Their O&M team is proactive and truly understands industrial uptime requirements."</p>
+                        <div class="mono" style="margin-top: 32px; font-size: 11px;">CHIEF SUSTAINABILITY OFFICER // AUTO MANUFACTURING</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 10: Contact -->
+        <section id="contact" style="background: var(--bg-2);">
+            <div class="container grid-2" style="gap: 80px;">
+                <div>
+                    <div class="label mono">10 — CONTACT / AUDIT</div>
+                    <h2 style="font-size: 72px; margin-top: 24px;">Secure your <br>Energy Future.</h2>
+                    <p style="margin-top: 40px; color: var(--muted); font-size: 18px; line-height: 1.6;">Contact our engineering team for a technical audit of your facility. We respond to corporate enquiries within 12 business hours.</p>
+                    <div style="margin-top: 56px;">
+                        <div class="label mono" style="font-size: 9px; margin-bottom: 8px;">EMAIL</div>
+                        <div style="font-size: 20px; font-weight: 600;">eng@sunfraa.com</div>
+                    </div>
+                    <div style="margin-top: 32px;">
+                        <div class="label mono" style="font-size: 9px; margin-bottom: 8px;">LOCATIONS</div>
+                        <div style="font-size: 20px; font-weight: 600;">BANGALORE / HYDERABAD / PUNE</div>
+                    </div>
+                </div>
+                <div>
+                    <form style="display: flex; flex-direction: column; gap: 32px;">
+                        <div style="border-bottom: 1px solid var(--border); padding-bottom: 12px;">
+                            <div class="label mono" style="font-size: 9px; margin-bottom: 8px;">FULL NAME</div>
+                            <input type="text" placeholder="John Doe" style="background: transparent; border: none; outline: none; width: 100%; font-size: 16px; color: var(--text); font-family: inherit;">
+                        </div>
+                        <div style="border-bottom: 1px solid var(--border); padding-bottom: 12px;">
+                            <div class="label mono" style="font-size: 9px; margin-bottom: 8px;">CORPORATE EMAIL</div>
+                            <input type="email" placeholder="john@company.com" style="background: transparent; border: none; outline: none; width: 100%; font-size: 16px; color: var(--text); font-family: inherit;">
+                        </div>
+                        <div style="border-bottom: 1px solid var(--border); padding-bottom: 12px;">
+                            <div class="label mono" style="font-size: 9px; margin-bottom: 8px;">FACILITY LOAD (MW)</div>
+                            <input type="text" placeholder="e.g. 5MW" style="background: transparent; border: none; outline: none; width: 100%; font-size: 16px; color: var(--text); font-family: inherit;">
+                        </div>
+                        <button class="btn btn-primary" style="margin-top: 24px; width: 100%;">Initialize Technical Audit</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 11: Footer -->
+        <footer id="footer" style="padding: 120px 48px 48px; position: relative; background: var(--bg); border-top: 1px solid var(--border);">
+            <div class="logo" style="font-size: 180px; opacity: 0.03; position: absolute; top: 80px; left: 50%; transform: translateX(-50%); font-weight: 800; letter-spacing: -0.05em; pointer-events: none;">SUNFRAA</div>
+            <div class="container grid-3" style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 80px; position: relative; z-index: 1;">
+                <div>
+                    <div class="logo" style="margin-bottom: 32px;">SUNFRAA</div>
+                    <p style="color: var(--muted); line-height: 1.8; max-width: 320px; font-size: 14px;">The definitive infrastructure layer for clean energy in industrial India. Built with precision. Engineered for 25 years.</p>
+                </div>
+                <div>
+                    <div class="label mono" style="margin-bottom: 32px;">PROTOCOL</div>
+                    <ul style="list-style: none; display: flex; flex-direction: column; gap: 16px;">
+                        <li><a href="#" style="color: var(--muted); text-decoration: none; font-size: 13px;">Architecture</a></li>
+                        <li><a href="#" style="color: var(--muted); text-decoration: none; font-size: 13px;">Infrastructure</a></li>
+                        <li><a href="#" style="color: var(--muted); text-decoration: none; font-size: 13px;">Megawatt-Scale</a></li>
+                        <li><a href="#" style="color: var(--muted); text-decoration: none; font-size: 13px;">Operational Security</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="label mono" style="margin-bottom: 32px;">LEGAL // AUTH</div>
+                    <ul style="list-style: none; display: flex; flex-direction: column; gap: 16px;">
+                        <li><a href="#" style="color: var(--muted); text-decoration: none; font-size: 13px;">Privacy Protocol</a></li>
+                        <li><a href="#" style="color: var(--muted); text-decoration: none; font-size: 13px;">Certifications</a></li>
+                        <li><a href="#" style="color: var(--muted); text-decoration: none; font-size: 13px;">LinkedIn</a></li>
+                        <li><a href="#" style="color: var(--muted); text-decoration: none; font-size: 13px;">Contact Engine</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="container" style="border-top: 1px solid var(--border); margin-top: 120px; padding-top: 48px; display: flex; justify-content: space-between; align-items: center;">
+                <div class="label mono" style="font-size: 9px;">© 2026 SUNFRAA RENEWABLES PVT LTD. ALL RIGHTS RESERVED.</div>
+                <div class="label mono" style="font-size: 9px; color: var(--text);">ENGINEERED IN INDIA</div>
+            </div>
+        </footer>
+    <script>
+        // 1. Lenis Smooth Scroll
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // 2. GSAP & ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => {
+            lenis.raf(time * 1000);
+        });
+        gsap.ticker.lagSmoothing(0);
+
+        // 3. Custom Cursor
+        const cursor = document.querySelector('#cursor');
+        window.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, {
+                x: e.clientX,
+                y: e.clientY,
+                duration: 0.1,
+                ease: "power2.out"
+            });
+        });
+
+        // 4. Progress Bar & Navbar
+        const progress = document.querySelector('#scroll-progress');
+        const navbar = document.querySelector('#navbar');
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            const height = document.documentElement.scrollHeight - window.innerHeight;
+            const percentage = (scrollY / height) * 100;
+            progress.style.width = percentage + '%';
+            
+            if (scrollY > 100) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // 5. Hero Entrance
+        const heroTl = gsap.timeline();
+        heroTl.from('#hero h1', { y: 40, opacity: 0, duration: 1.2, ease: "power4.out", delay: 0.5 })
+              .from('.hero-subtext', { opacity: 0, y: 20, duration: 1 }, "-=0.8")
+              .from('.btn-group', { opacity: 0, y: 20, duration: 1 }, "-=0.8");
+
+        // 6. Section Transition Wipes (Step 3: Motion Rules)
+        const wipes = gsap.utils.toArray('section:not(#hero)');
+        wipes.forEach((section) => {
+            gsap.fromTo(section, 
+                { clipPath: 'inset(100% 0 0 0)' },
+                { 
+                    clipPath: 'inset(0% 0 0 0)',
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: section,
+                        start: "top bottom",
+                        end: "top top",
+                        scrub: true,
+                    }
+                }
+            );
+        });
+
+        // 7. Staggered Fade Up (All Sections)
+        gsap.utils.toArray('section').forEach(section => {
+            const elements = section.querySelectorAll('.label, h2, .grid-2 > div, .process-step, .stat-block');
+            if (elements.length > 0) {
+                gsap.from(elements, {
+                    y: 40,
+                    opacity: 0,
+                    stagger: 0.1,
+                    duration: 0.8,
+                    ease: "power3.out",
+                    scrollTrigger: {
+                        trigger: section,
+                        start: "top 70%",
+                    }
+                });
+            }
+        });
+
+        // 8. Numbers CountUp
+        const countElements = document.querySelectorAll('.count');
+        countElements.forEach(el => {
+            const target = parseFloat(el.getAttribute('data-value'));
+            ScrollTrigger.create({
+                trigger: el,
+                start: 'top 80%',
+                onEnter: () => {
+                    let obj = { val: 0 };
+                    gsap.to(obj, {
+                        val: target,
+                        duration: 2.5,
+                        ease: 'power3.out',
+                        onUpdate: () => {
+                            el.innerText = obj.val.toFixed(target % 1 === 0 ? 0 : 1);
+                        }
+                    });
+                }
+            });
+        });
+
+        // 9. Service Block Sticky Logic
+        const serviceBlocks = document.querySelectorAll('.service-block');
+        const serviceHeading = document.querySelector('#service-heading');
+        serviceBlocks.forEach(block => {
+            ScrollTrigger.create({
+                trigger: block,
+                start: "top 50%",
+                end: "bottom 50%",
+                onToggle: self => {
+                    if (self.isActive) {
+                        serviceBlocks.forEach(b => b.classList.remove('active'));
+                        block.classList.add('active');
+                        const newHeading = block.getAttribute('data-heading');
+                        gsap.to(serviceHeading, {
+                            opacity: 0,
+                            x: -10,
+                            duration: 0.2,
+                            onComplete: () => {
+                                serviceHeading.innerText = newHeading;
+                                gsap.to(serviceHeading, { opacity: 1, x: 0, duration: 0.4 });
+                            }
+                        });
+                    }
+                }
+            });
+        });
+
+        // 10. Hero Canvas Scrubbing
+        const canvas = document.getElementById('hero-canvas');
+        const ctx = canvas.getContext('2d');
+        const timecodeEl = document.getElementById('timecode');
+        const totalFrames = 300;
+        const frames = [];
+        const loaderFill = document.getElementById('loader-fill');
+        const loaderContainer = document.getElementById('loader-container');
+        let currentFrameIndex = -1;
+        let siteVisible = false;
+
+        function resizeCanvas() {
+            if (!canvas) return;
+            canvas.width = window.innerWidth * devicePixelRatio;
+            canvas.height = window.innerHeight * devicePixelRatio;
+            ctx.scale(devicePixelRatio, devicePixelRatio);
+            if (frames[currentFrameIndex]) drawFrame(frames[currentFrameIndex]);
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function drawFrame(img) {
+            if (!img || !img.complete || img.naturalWidth === 0) return;
+            const scale = Math.max(window.innerWidth / img.width, window.innerHeight / img.height);
+            const x = (window.innerWidth - img.width * scale) / 2;
+            const y = (window.innerHeight - img.height * scale) / 2;
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
+        }
+
+        const showSite = () => {
+            if (siteVisible) return;
+            siteVisible = true;
+            console.log("Showing site...");
+            if (loaderContainer) {
+                gsap.to(loaderContainer, { opacity: 0, duration: 0.8, onComplete: () => {
+                    loaderContainer.style.display = 'none';
+                    ScrollTrigger.refresh();
+                }});
+            }
+            initScrubbing();
+        };
+
+        const preloadFrames = async () => {
+            let loadedCount = 0;
+            const promises = [];
+
+            // Safety timeout: 8 seconds
+            setTimeout(showSite, 8000);
+
+            for (let i = 1; i <= totalFrames; i++) {
+                const img = new Image();
+                const path = `./frames/ezgif-frame-${i.toString().padStart(3, '0')}.jpg`;
+                console.log('Loading frame:', path); // Added console logging for asset paths
+                const promise = new Promise((resolve) => {
+                    img.onload = () => { loadedCount++; updateProgress(); resolve(); };
+                    img.onerror = () => { loadedCount++; updateProgress(); resolve(); }; // Skip failing frames
+                    img.src = path;
+                });
+                frames.push(img);
+                promises.push(promise);
+            }
+
+            function updateProgress() {
+                const progress = (loadedCount / totalFrames) * 100;
+                if (loaderFill) loaderFill.style.width = progress + '%';
+            }
+
+            await Promise.all(promises);
+            showSite();
+        };
+
+        function initScrubbing() {
+            if (currentFrameIndex !== -1) return; // Prevent double init
+            currentFrameIndex = 0;
+            if (frames[0]) drawFrame(frames[0]);
+
+            ScrollTrigger.create({
+                trigger: '#hero',
+                start: 'top top',
+                end: '+=300%', // 300% for 300 frames
+                scrub: 0.5,
+                pin: true,
+                onUpdate: (self) => {
+                    const frameIndex = Math.floor(self.progress * (totalFrames - 1));
+                    if (frameIndex !== currentFrameIndex && frames[frameIndex]) {
+                        requestAnimationFrame(() => drawFrame(frames[frameIndex]));
+                        currentFrameIndex = frameIndex;
+                        const sec = (frameIndex / 24).toFixed(2);
+                        if (timecodeEl) timecodeEl.innerText = `00:00:${sec.padStart(5, '0')} // FRAME ${frameIndex.toString().padStart(4, '0')}`;
+                    }
+                }
+            });
+        }
+        preloadFrames();
+
+        // Refresh ScrollTrigger on Load
+        window.addEventListener('load', () => {
+            ScrollTrigger.refresh();
+        });
+    </script>
+</body>
+</html>
